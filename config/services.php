@@ -38,7 +38,12 @@ return [
     'recaptcha' => [
         'site_key' => env('RECAPTCHA_SITE_KEY'),
         'secret_key' => env('RECAPTCHA_SECRET_KEY'),
-],
+    ],
 
+    'bootstrap_admin' => [
+        'name' => env('ADMIN_NAME', 'Administrateur'),
+        'email' => env('ADMIN_EMAIL'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
 
 ];

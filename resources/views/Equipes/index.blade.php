@@ -1,13 +1,23 @@
 @extends('layouts.app')
 
-@section('title', 'Équipes')
+@section('title', __('interface.teams'))
 
 @section('content')
-    <h1>Équipes</h1>
+    <h1>{{ __('interface.teams') }}</h1>
 
-    @if (auth()->check() && auth()->user()->role === \App\Models\User::ROLE_MANAGER)
-    <a href="{{ route('equipe.create') }}">Ajouter une équipe</a>
-@endif
+    @auth
+        @if (auth()->user()->role === \App\Models\User::ROLE_ADMIN)
+            <a href="{{ route('sports.create') }}">{{ __('interface.add_sport') }}</a>
+        @endif
+
+        @if (auth()->user()->role === \App\Models\User::ROLE_MANAGER)
+            <a href="{{ route('equipe.create') }}">{{ __('interface.team_create_title') }}</a>
+        @endif
+
+        @if (auth()->user()->role === \App\Models\User::ROLE_MEMBER)
+            <p>{{ __('interface.welcome_user', ['name' => auth()->user()->name]) }}</p>
+        @endif
+    @endauth
 
     <label for="search">{{ __('interface.search') }}</label>
     <input id="search" type="search" autocomplete="off"
@@ -29,10 +39,22 @@
             </h2>
         </article>
     @empty
-        <p>Aucune équipe enregistrée.</p>
+        <p>{{ __('interface.teams_empty') }}</p>
     @endforelse
 
-    {{ $equipes->links('pagination::simple-tailwind') }}
+    <div class="pagination">
+        {{ $equipes->links('pagination.simple') }}
+    </div>
+
+    <form method="post" action="{{ route('locale.update') }}">
+        @csrf
+        <label for="locale">{{ __('interface.language') }}</label>
+        <select id="locale" name="locale">
+            <option value="fr" @selected(app()->getLocale() === 'fr')>{{ __('interface.french') }}</option>
+            <option value="en" @selected(app()->getLocale() === 'en')>{{ __('interface.english') }}</option>
+        </select>
+        <button type="submit">{{ __('interface.apply') }}</button>
+    </form>
 @endsection
 
 @push('scripts')

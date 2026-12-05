@@ -20,9 +20,6 @@ return new class extends Migration
             $table->string('nom', 45)->nullable();
             $table->integer('Division')->nullable();
 
-            // Gestion de l'image de l'équipe
-            $table->string('image_path')->nullable();
-
             $table->foreign('idSport')
                 ->references('idSports')
                 ->on('sports');

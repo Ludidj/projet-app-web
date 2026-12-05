@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Equipe;
 use App\Models\Joueur;
 use Illuminate\Http\Request;
-
+use App\Models\User;
 class JoueurController extends Controller
 {
     // Afficher tous les joueurs
@@ -17,36 +17,41 @@ class JoueurController extends Controller
     }
 
     // Afficher le formulaire de création
-    public function create(string $idEquipe)
+    public function create()
     {
-        $equipe = Equipe::findOrFail($idEquipe);
-
-        return view('joueurs.create', compact('equipe'));
+        return view('joueurs.create');
     }
 
     // Enregistrer un nouveau joueur
- public function store(Request $request, string $idEquipe)
+
+public function store(Request $request)
 {
-    $request->validate([
-        'nom' => 'required|string',
-        'prénom' => 'required|string',
-        'numero' => 'required|integer',
-        'age' => 'required|integer',
-        'sexe' => 'required|string',
+    $data = $request->validate([
+        'nom' => ['required', 'string', 'max:45'],
+        'prénom' => ['required', 'string', 'max:45'],
+        'email' => ['required', 'email', 'max:255'],
+        'numero' => ['required', 'integer', 'min:1'],
+        'age' => ['required', 'integer', 'min:1', 'max:100'],
+        'sexe' => ['required', 'string', 'max:45'],
     ]);
+
+    $user = User::where('email', $data['email'])
+        ->whereDoesntHave('joueur')
+        ->first();
 
     Joueur::create([
-        'nom' => $request->nom,
-        'prénom' => $request->input('prénom'),
-        'numero' => $request->numero,
-        'age' => $request->age,
-        'sexe' => $request->sexe,
+        ...$data,
         'idEquipe' => null,
-        'est_seed' => false,
+        'division' => null,
+        'user_id' => $user?->id,
+        'created_by' => $request->user()->id,
     ]);
 
-    return redirect()->route('equipe.show', $idEquipe);
+    return redirect()
+        ->route('joueurs.create')
+        ->with('status', 'Le joueur est disponible dans les listes des entraineur.');
 }
+
     // Afficher un joueur
     public function show(string $id)
     {
@@ -111,9 +116,12 @@ public function ajouter(Request $request, string $idEquipe)
         ->findOrFail($request->idJoueur);
 
     $joueur->idEquipe = $equipe->idEquipe;
+    $joueur->division = $equipe->Division;
     $joueur->save();
 
-    return redirect()->route('equipe.show', $equipe->idEquipe);
+    return redirect()
+        ->route('equipe.show', $equipe->idEquipe)
+        ->with('status', 'Le joueur a été ajouté à l’équipe.');
 }
 public function retirerDeEquipe(Joueur $joueur)
 {

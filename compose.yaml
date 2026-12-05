@@ -5,6 +5,8 @@ services:
       - '8080:80'
     volumes:
       - .:/var/www/html
+      - laravel_vendor:/var/www/html/vendor
+      - laravel_uploads:/var/www/html/storage/app/public
     depends_on:
       db:
         condition: service_healthy
@@ -27,5 +29,19 @@ services:
       timeout: 5s
       retries: 20
 
+  node:
+    image: node:22-alpine
+    profiles: ['frontend']
+    working_dir: /workspace
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    volumes:
+      - .:/workspace
+      - node_modules:/workspace/node_modules
+    ports:
+      - '5173:5173'
+
 volumes:
   laravel_mysql_data:
+  laravel_vendor:
+  laravel_uploads:
+  node_modules:

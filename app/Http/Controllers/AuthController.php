@@ -14,23 +14,27 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request): RedirectResponse
-    {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-        ]);
+   
 
-        if (! Auth::attempt($credentials)) {
-            return back()
-                ->withErrors(['email' => 'Identifiants invalides.'])
-                ->onlyInput('email');
-        }
+public function login(Request $request): RedirectResponse
+{
+    $credentials = $request->validate([
+        'email' => ['required', 'email'],
+        'password' => ['required', 'string'],
+    ]);
 
-        $request->session()->regenerate();
-
-        return redirect()->intended(route('equipe.index'));
+    if (!Auth::attempt($credentials)) {
+        return back()
+            ->withErrors(['email' => 'Identifiants invalides.'])
+            ->onlyInput('email');
     }
+
+    $request->session()->regenerate();
+
+    return redirect()->route('equipe.index');
+}
+
+
 
     public function logout(Request $request): RedirectResponse
     {
