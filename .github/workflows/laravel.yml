@@ -12,13 +12,18 @@ jobs:
   tests:
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        suite: [Unit, Feature]
-
     steps:
       - name: Recuperer le code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
+
+      - name: Compiler l'interface Vue
+        run: >-
+          docker run --rm
+          --volume "${{ github.workspace }}:/workspace"
+          --workdir /workspace
+          node:22-alpine
+          sh -c "npm ci && npm run build"
+
 
       - name: Construire l'image
         run: docker build -t application-laravel:${{ github.sha }} .
@@ -32,4 +37,4 @@ jobs:
           -e DB_DATABASE=:memory:
           -e MAIL_MAILER=array
           application-laravel:${{ github.sha }}
-          sh -c "touch .env && php artisan test --testsuite=${{ matrix.suite }}"
+          sh -c "touch .env && php artisan test"

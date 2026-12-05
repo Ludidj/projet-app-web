@@ -1,9 +1,9 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Support\Facades\Gate;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use App\Models\Sport;
 
 class SportController extends Controller
@@ -34,10 +34,9 @@ class SportController extends Controller
      */
     public function create()
     {
+        Gate::authorize('create', Sport::class);
 
-    Gate::authorize('create', Sport::class);
-
-    return view('sports.create');
+        return view('sports.create');
     }
 
     /**
@@ -45,11 +44,11 @@ class SportController extends Controller
      */
     public function store(Request $request)
     {
-       Gate::authorize('create', Sport::class);
+        Gate::authorize('create', Sport::class);
 
         $donnees = $request->validate([
             'nomSport' => 'required|string|max:45',
-            'description' => 'nullable|string|max:45'
+            'description' => 'nullable|string|max:45',
         ]);
 
         Sport::create([
@@ -59,8 +58,7 @@ class SportController extends Controller
 
         return redirect()
             ->route('sports.create')
-            ->with('status', 'Sport créé avec succès.');   
-        //
+            ->with('status', 'Sport créé avec succès.');
     }
 
     /**

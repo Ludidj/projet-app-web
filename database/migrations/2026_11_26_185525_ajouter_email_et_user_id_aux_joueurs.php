@@ -12,24 +12,20 @@ return new class extends Migration
   
 public function up(): void
 {
-    Schema::table('joueurs', function (Blueprint $table) {
-        $table->string('email')->nullable();
-        $table->unsignedBigInteger('user_id')->nullable()->unique();
-
-        $table->foreign('user_id')
-            ->references('id')
-            ->on('users')
-            ->nullOnDelete();
-    });
+    if (! Schema::hasColumn('joueurs', 'email')) {
+        Schema::table('joueurs', function (Blueprint $table) {
+            $table->string('email')->nullable();
+        });
+    }
 }
 
 public function down(): void
 {
-    Schema::table('joueurs', function (Blueprint $table) {
-        $table->dropForeign(['user_id']);
-        $table->dropUnique(['user_id']);
-        $table->dropColumn(['email', 'user_id']);
-    });
+    if (Schema::hasColumn('joueurs', 'email')) {
+        Schema::table('joueurs', function (Blueprint $table) {
+            $table->dropColumn('email');
+        });
+    }
 }
 
 };

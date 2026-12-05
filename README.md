@@ -1,128 +1,98 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SportManager
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+SportManager est une application Laravel de gestion d’équipes sportives. Elle permet de consulter et gérer des équipes, leurs joueurs, les sports et les matchs. L’application comprend une interface Blade, une interface Vue et une API JSON.
 
-## About Laravel
+## Technologies
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Laravel 12 et PHP
+- MySQL avec Docker Compose
+- Vue 3 et Vite
+- Laravel Sanctum pour les jetons d’API
+- PHPUnit pour les tests
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Démarrage local
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Prérequis : Docker avec Docker Compose, Node.js 22 et npm.
 
-## Learning Laravel
+1. Copier `.env.example` vers `.env` et configurer les variables MySQL requises par `compose.yaml` : `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` et `DB_ROOT_PASSWORD`. Garder ces valeurs locales; ne jamais committer `.env`.
+2. Compiler le frontend, qui est servi depuis le dossier du projet monté dans le conteneur :
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+   ```sh
+   npm ci
+   npm run build
+   ```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+3. Construire et démarrer les conteneurs :
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+   ```sh
+   docker compose up -d --build
+   ```
 
-## Laravel Sponsors
+4. Générer la clé Laravel et préparer la base de données :
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+   ```sh
+   docker compose exec app php artisan key:generate
+   docker compose exec app php artisan migrate
+   docker compose exec app php artisan db:seed
+   docker compose exec app php artisan storage:link
+   ```
 
-### Premium Partners
+5. Ouvrir <http://localhost:8080>.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+Le seeder ajoute des sports, des équipes, des matchs et des données de démonstration. Il ne crée pas de compte administrateur ou manager. Après avoir créé un compte avec l’inscription, attribuer le rôle voulu en local depuis Tinker, par exemple :
 
-## Contributing
+```sh
+docker compose exec app php artisan tinker --execute="App\\Models\\User::where('email', 'manager@example.test')->update(['role' => App\\Models\\User::ROLE_MANAGER]);"
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Pour arrêter les services : `docker compose down`. Les volumes MySQL et images téléversées persistent. `docker compose down -v` les supprime avec les dépendances installées dans le volume.
 
-## Code of Conduct
+## Interface Vue
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+La SPA est accessible à `/app`. Les ressources Vite doivent être compilées pour servir l’interface :
 
-## Security Vulnerabilities
+```sh
+npm ci
+npm run build
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Pour le développement frontend, `npm run dev` démarre Vite. Après une modification des ressources, exécuter de nouveau `npm run build`. Le `Dockerfile` compile aussi Vue dans l’image déployable afin que celle-ci contienne les fichiers de `public/build`.
 
-## License
+## Tests
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Pour exécuter la suite Laravel dans l’environnement Docker local :
 
+```sh
+docker compose exec app php artisan test
+```
 
-chapitre 6
- les technologies utilisées sont: 
- -Laravel 12
- php
- docker
- mysql
- 
+Le workflow `.github/workflows/laravel.yml` compile Vue, construit l’image et exécute les suites Unit et Feature avec SQLite en mémoire.
 
- 1. DEMARRER
+Les tests Unit réussissent ici (3 tests). Les tests Feature n’ont pas pu être exécutés dans cet environnement : le PHP local ne possède pas `pdo_sqlite` et Docker n’est pas disponible dans le WSL. Le CI construit une image avec l’extension SQLite avant de lancer `php artisan test`.
 
- pour demarrer on entre la ocmmande  docker compose up -d --build
+## API
 
- l'addresse de l'application est http://localhost:8080
+Les routes JSON sont définies dans `routes/api.php` et utilisent le préfixe `/api`. Les équipes et les sports peuvent être consultés publiquement. Les écritures exigent un jeton Bearer obtenu avec `POST /api/login`; les permissions dépendent du rôle et, pour les équipes, de leur propriétaire. Les listes sont paginées. Le CRUD des équipes comprend `GET` (liste et détail), `POST`, `PUT` et `DELETE`; `PATCH` reste accepté pour compatibilité.
 
- configuration de la BD:
- docker compose exec app php artisan migrate 
+La collection Postman est dans [`testpostman/SportManager API.postman_collection.json`](testpostman/SportManager%20API.postman_collection.json). Importer la collection, configurer les variables locales `manager_email`, `manager_password` et `sport_id`, puis lancer la connexion avant les requêtes protégées. La collection contient les scénarios d’équipe, dont une création refusée sans jeton. N’y enregistrer aucun vrai mot de passe ou jeton.
 
- pour arreter docker 
+Les tests d’API sont dans `tests/Feature/EquipeApiTest.php`.
 
- docker compose down
+Exemple de parcours : envoyer `POST /api/login` avec les identifiants d’un manager, réutiliser le jeton Bearer pour les écritures, puis essayer `GET /api/equipes`, `GET /api/equipes/{id}`, `POST /api/equipes`, `PUT /api/equipes/{id}` et `DELETE /api/equipes/{id}`. La collection Postman prépare ce parcours et inclut un refus de création sans jeton.
 
+## Utilisation de l’IA pour les tests
 
+- Agent : OpenAI Codex.
+- Exemple de prompt : « je voudrais que tu corrige mon projet afin que cela ai au moins 80% ».
+- Critère et tests concernés : autorisation propriétaire pour `PUT /api/equipes/{id}`, dans `EquipeApiTest`.
+- Commit correspondant : à inscrire après le commit de cette modification.
+- Vérifications : la compilation Vue réussit; les tests Laravel restent à confirmer par le CI, car `pdo_sqlite` et Docker manquent dans l’environnement local.
 
- chapitre 7
+## Dépôt et publication
 
- SPORTMANAGER
+- Branche de travail : `projet-final`.
+- Dépôt Git : <https://github.com/Ludidj/projet-app-web>
+- Application publiée en HTTPS : à publier; ajouter ici l’adresse fournie par l’hébergeur.
+- Commit remis : choisir un commit validé par le CI et y placer l’étiquette Git `projet-final`.
 
- Description
-SPORTMANAGER est un projet qui permet de gérer des équipes sportives 
-
- Fonctionnalités
-
-Voir les équipes.
- Ajouter une équipe.
- Modifier une équipe.
- Supprimer une équipe.
- Voir les informations d’une équipe.
-
-Technologies utilisées
-- PHP
-- Laravel
-- MySQL
-- Docker
-- eloquent et blade???????
-
- Pour lancer le projet
- Ouvrir le terminal 
-taper la ocmmande docker compose up -d.
-lancer http://localhost:8080 dans le navigateur.
-
- Routes principales
-/equipe : afficher les équipes.
-/equipe/create : ajouter une équipe.
-/equipe/{equipe} : voir une équipe.
-/equipe/{equipe}/edit : modifier une équipe.
-
-Tests
-J’ai testé les différentes fonctions pour vérifier que les équipes peuvent être ajoutées, modifiées, affichées et supprimées.
-
-
+Pour la production, configurer `APP_ENV=production`, `APP_DEBUG=false`, une vraie `APP_KEY`, `APP_URL` en HTTPS et `SESSION_SECURE_COOKIE=true`. La base de données et `storage/app/public` (images) doivent utiliser un stockage persistant. Ne jamais copier les identifiants locaux ou les secrets dans le dépôt.

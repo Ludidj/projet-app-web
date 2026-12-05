@@ -176,17 +176,6 @@ Route::resource('match', MatchController::class)
     ->only(['index', 'show'])
     ->middleware('auth');
 
-Route::get('/test-cookie', function () {
-    $response = response('Cookie test')
-        ->cookie('test_cookie', '123', 60);
-
-    dd($response->headers->all());
-
-    return $response;
-});
-
-Route::get('/test-laravel-cookie', function () {
-    return response('Test Laravel')
-        ->header('X-Test', 'Laravel-OK')
-        ->cookie('test_cookie', '123', 60);
-});
+Route::view('/app/{path?}', 'spa')
+    ->where('path', '.*')
+    ->name('spa');

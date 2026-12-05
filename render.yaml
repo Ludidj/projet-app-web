@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: application-laravel
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile.prod
+    autoDeployTrigger: checksPass
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_KEY
+        sync: false
+      # ...

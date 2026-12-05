@@ -8,6 +8,7 @@ use App\Models\Joueur;
 use Illuminate\Http\Request;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 use App\Http\Requests\EnregistrerEquipeRequest;
@@ -72,9 +73,21 @@ class EquipeController extends Controller
  /**
  * Display the specified resource.
  */
-public function show(Equipe $equipe): View
+public function show(Request $request, Equipe $equipe): View|JsonResponse
 {
     $equipe->load(['sport', 'joueurs']);
+
+    if ($request->expectsJson()) {
+        return response()->json([
+            ...$equipe->toArray(),
+            'image_url' => $equipe->image_path
+                ? Storage::disk('public')->url($equipe->image_path)
+                : null,
+            'links' => [
+                'show' => route('equipe.show', $equipe),
+            ],
+        ]);
+    }
 
     $joueursDisponibles = Joueur::whereNull('idEquipe')->get();
 
