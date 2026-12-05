@@ -25,8 +25,8 @@ jobs:
           sh -c "npm ci && npm run build"
 
 
-      - name: Construire l'image
-        run: docker build -t application-laravel:${{ github.sha }} .
+      - name: Construire l'image de test avec les dépendances de développement
+        run: docker build --target testing -t application-laravel-test:${{ github.sha }} .
 
       - name: Executer les tests
         run: >-
@@ -36,5 +36,8 @@ jobs:
           -e DB_CONNECTION=sqlite
           -e DB_DATABASE=:memory:
           -e MAIL_MAILER=array
-          application-laravel:${{ github.sha }}
+          application-laravel-test:${{ github.sha }}
           sh -c "touch .env && php artisan test"
+
+      - name: Construire l'image de production
+        run: docker build --target production -t application-laravel:${{ github.sha }} .

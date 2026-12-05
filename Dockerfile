@@ -1,5 +1,5 @@
 
-FROM node:26-alpine AS frontend
+FROM node:22-alpine AS frontend
 
 WORKDIR /workspace
 COPY package.json package-lock.json ./
@@ -9,7 +9,7 @@ COPY resources ./resources
 COPY public ./public
 RUN npm run build
 
-FROM php:8.2-apache
+FROM php:8.2-apache AS php-base
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates git unzip libonig-dev libsqlite3-dev libpng-dev \
@@ -24,6 +24,13 @@ WORKDIR /var/www/html
 
 COPY . .
 COPY --from=frontend /workspace/public/build ./public/build
+
+FROM php-base AS testing
+
+RUN composer install --no-interaction --prefer-dist --optimize-autoloader \
+    && chown -R www-data:www-data storage bootstrap/cache
+
+FROM php-base AS production
 
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
     && chown -R www-data:www-data storage bootstrap/cache
