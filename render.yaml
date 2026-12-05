@@ -4,7 +4,7 @@ services:
     name: sportmanager
     runtime: docker
     plan: free
-    branch: main
+    branch: projet-final
     dockerfilePath: ./Dockerfile.prod
     autoDeployTrigger: checksPass
     healthCheckPath: /up
