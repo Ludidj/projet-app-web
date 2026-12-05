@@ -18,6 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('idAdversaire')->nullable();
             $table->integer('scoreEquipe')->nullable();
             $table->integer('scoreAdversair')->nullable();
+            $table->string('statut')->default('a_venir');
 
             $table->foreign('idEquipe')
                 ->references('idEquipe')
