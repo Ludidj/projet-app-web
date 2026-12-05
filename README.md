@@ -96,3 +96,11 @@ Exemple de parcours : envoyer `POST /api/login` avec les identifiants d’un man
 - Commit remis : choisir un commit validé par le CI et y placer l’étiquette Git `projet-final`.
 
 Pour la production, configurer `APP_ENV=production`, `APP_DEBUG=false`, une vraie `APP_KEY`, `APP_URL` en HTTPS et `SESSION_SECURE_COOKIE=true`. La base de données et `storage/app/public` (images) doivent utiliser un stockage persistant. Ne jamais copier les identifiants locaux ou les secrets dans le dépôt.
+
+### Premier démarrage sur Render
+
+Dans l’environnement du service Render, configurer `RECAPTCHA_SITE_KEY` et `RECAPTCHA_SECRET_KEY` avec des clés **reCAPTCHA v2 Checkbox** qui autorisent le domaine public du service. Sans clé publique, la page d’inscription affiche que le CAPTCHA n’est pas configuré.
+
+Pour créer le compte administrateur, configurer `ADMIN_EMAIL` et `ADMIN_PASSWORD` dans les variables secrètes Render; `ADMIN_NAME` est facultatif. Au démarrage, l’application crée ou actualise ce compte et lui attribue le rôle administrateur. Le mot de passe provient de Render et est réappliqué au démarrage : garde-le dans le gestionnaire de secrets, pas dans Git.
+
+La base de données de production doit être remplie une première fois pour que la recherche ait des résultats. Passe temporairement `SEED_DATABASE=true` dans Render et laisse le déploiement démarrer; le seeder ajoute les équipes, joueurs et matchs de démonstration. Remets ensuite `SEED_DATABASE=false` pour que le seeder ne réécrive pas ces données lors des prochains redémarrages.

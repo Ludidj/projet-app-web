@@ -28,7 +28,11 @@
         <input id="password_confirmation" name="password_confirmation" type="password" required>
 
 
-<div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+@if (filled(config('services.recaptcha.site_key')) && filled(config('services.recaptcha.secret_key')))
+    <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+@else
+    <p role="alert">{{ __('interface.recaptcha_unavailable') }}</p>
+@endif
 @error('g-recaptcha-response') <p>{{ $message }}</p> @enderror
 
 

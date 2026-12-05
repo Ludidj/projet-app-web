@@ -49,6 +49,27 @@ services:
       - key: SESSION_SECURE_COOKIE
         value: "true"
 
+      # Clés reCAPTCHA v2 Checkbox autorisées pour le domaine Render
+      - key: RECAPTCHA_SITE_KEY
+        sync: false
+
+      - key: RECAPTCHA_SECRET_KEY
+        sync: false
+
+      # Compte administrateur initial; définir ces valeurs comme secrets Render
+      - key: ADMIN_NAME
+        value: Administrateur
+
+      - key: ADMIN_EMAIL
+        sync: false
+
+      - key: ADMIN_PASSWORD
+        sync: false
+
+      # Passer temporairement à true pour charger les données de démonstration
+      - key: SEED_DATABASE
+        value: "false"
+
       # Configuration du cache
       - key: CACHE_STORE
         value: database

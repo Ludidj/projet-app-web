@@ -59,6 +59,7 @@ return [
     'login_submit' => 'Se connecter',
     'register_title' => 'Créer un compte',
     'register_submit' => 'Créer le compte',
+    'recaptcha_unavailable' => 'La vérification anti-robot n’est pas configurée. Réessayez plus tard.',
     'email_verification_title' => 'Vérifiez votre adresse courriel',
     'email_verification_sent' => 'Un lien de vérification vous a été envoyé par courriel.',
     'resend_link' => 'Renvoyer le lien',
