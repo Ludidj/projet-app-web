@@ -30,8 +30,6 @@
 
 @if (filled(config('services.recaptcha.site_key')) && filled(config('services.recaptcha.secret_key')))
     <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
-@else
-    <p role="alert">{{ __('interface.recaptcha_unavailable') }}</p>
 @endif
 @error('g-recaptcha-response') <p>{{ $message }}</p> @enderror
 
@@ -43,6 +41,8 @@
 @endsection
 
 @push('scripts')
+    @if (filled(config('services.recaptcha.site_key')) && filled(config('services.recaptcha.secret_key')))
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @endif
 @endpush
 

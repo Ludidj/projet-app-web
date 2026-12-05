@@ -31,29 +31,34 @@ class InscriptionController extends Controller
         ]);
 
 
-        $token = $request->validate([
-    'g-recaptcha-response' => ['required', 'string'],
-])['g-recaptcha-response'];
+        $captchaConfigured = filled(config('services.recaptcha.site_key'))
+            && filled(config('services.recaptcha.secret_key'));
 
-try {
-    $verification = Http::asForm()->timeout(5)->post(
-        'https://www.google.com/recaptcha/api/siteverify',
-        [
-            'secret' => config('services.recaptcha.secret_key'),
-            'response' => $token,
-        ]
-    );
-} catch (ConnectionException $e) {
-    throw ValidationException::withMessages([
-        'g-recaptcha-response' => 'Vérification indisponible. Réessayez.',
-    ]);
-}
+        if ($captchaConfigured) {
+            $token = $request->validate([
+                'g-recaptcha-response' => ['required', 'string'],
+            ])['g-recaptcha-response'];
 
-if (! $verification->successful() || $verification->json('success') !== true) {
-    throw ValidationException::withMessages([
-        'g-recaptcha-response' => 'Veuillez refaire la vérification.',
-    ]);
-}
+            try {
+                $verification = Http::asForm()->timeout(5)->post(
+                    'https://www.google.com/recaptcha/api/siteverify',
+                    [
+                        'secret' => config('services.recaptcha.secret_key'),
+                        'response' => $token,
+                    ]
+                );
+            } catch (ConnectionException $e) {
+                throw ValidationException::withMessages([
+                    'g-recaptcha-response' => 'La vérification a échoué. Réessayez.',
+                ]);
+            }
+
+            if (! $verification->successful() || $verification->json('success') !== true) {
+                throw ValidationException::withMessages([
+                    'g-recaptcha-response' => 'Veuillez refaire la vérification.',
+                ]);
+            }
+        }
 
 $user = User::create($data);
 

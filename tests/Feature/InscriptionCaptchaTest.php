@@ -23,14 +23,34 @@ class InscriptionCaptchaTest extends TestCase
             ->assertDontSee(__('interface.recaptcha_unavailable'));
     }
 
-    public function test_la_page_inscription_signale_un_captcha_non_configure(): void
+    public function test_la_page_inscription_ne_montre_pas_de_captcha_sans_configuration(): void
     {
-        config(['services.recaptcha.site_key' => null]);
+        config([
+            'services.recaptcha.site_key' => null,
+            'services.recaptcha.secret_key' => null,
+        ]);
 
         $this->get(route('register'))
             ->assertOk()
-            ->assertSee(__('interface.recaptcha_unavailable'))
             ->assertDontSee('class="g-recaptcha"', false);
+    }
+
+    public function test_l_inscription_fonctionne_sans_captcha_configure(): void
+    {
+        config([
+            'services.recaptcha.site_key' => null,
+            'services.recaptcha.secret_key' => null,
+        ]);
+
+        $this->post(route('register.store'), [
+            'name' => 'Compte test',
+            'email' => 'sans-captcha@example.test',
+            'email_confirmation' => 'sans-captcha@example.test',
+            'password' => 'mot-de-passe-test',
+            'password_confirmation' => 'mot-de-passe-test',
+        ])->assertRedirect(route('equipe.index'));
+
+        $this->assertDatabaseHas('users', ['email' => 'sans-captcha@example.test']);
     }
 
     public function test_un_captcha_refuse_empeche_l_inscription(): void

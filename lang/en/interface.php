@@ -28,6 +28,7 @@ return [
 
     'team' => 'Team',
     'teams' => 'Teams',
+    'explore_teams' => 'Explore teams',
     'sport' => 'Sport',
     'division' => 'Division',
     'image' => 'Image',
@@ -59,7 +60,6 @@ return [
     'login_submit' => 'Log in',
     'register_title' => 'Create an account',
     'register_submit' => 'Create account',
-    'recaptcha_unavailable' => 'The anti-bot check is not configured. Please try again later.',
     'email_verification_title' => 'Verify your email address',
     'email_verification_sent' => 'A verification link has been sent to your email.',
     'resend_link' => 'Resend link',

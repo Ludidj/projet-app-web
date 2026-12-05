@@ -28,6 +28,7 @@
 @auth
     <nav>
         <a href="{{ route('account.show') }}">{{ __('interface.account') }}</a>
+        <a href="{{ route('spa') }}">{{ __('interface.explore_teams') }}</a>
         <a href="{{ route('sports.index') }}">{{ __('interface.sports') }}</a>
 
         @if (auth()->user()->role === \App\Models\User::ROLE_ADMIN)
@@ -47,6 +48,7 @@
     </nav>
 @else
     <nav>
+        <a href="{{ route('spa') }}">{{ __('interface.explore_teams') }}</a>
         <a href="{{ route('sports.index') }}">{{ __('interface.sports') }}</a>
         <a href="{{ route('login') }}">{{ __('interface.login') }}</a>
         <a href="{{ route('register') }}">{{ __('interface.register') }}</a>

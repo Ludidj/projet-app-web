@@ -99,7 +99,7 @@ Pour la production, configurer `APP_ENV=production`, `APP_DEBUG=false`, une vrai
 
 ### Premier démarrage sur Render
 
-Dans l’environnement du service Render, configurer `RECAPTCHA_SITE_KEY` et `RECAPTCHA_SECRET_KEY` avec des clés **reCAPTCHA v2 Checkbox** qui autorisent le domaine public du service. Sans clé publique, la page d’inscription affiche que le CAPTCHA n’est pas configuré.
+Dans l’environnement du service Render, configurer `RECAPTCHA_SITE_KEY` et `RECAPTCHA_SECRET_KEY` avec des clés **reCAPTCHA v2 Checkbox** qui autorisent le domaine public du service. Le widget et son script Google s’affichent seulement lorsque les deux clés sont présentes. Après leur ajout dans Render, redéployer l’application pour charger le CAPTCHA.
 
 Pour créer le compte administrateur, configurer `ADMIN_EMAIL` et `ADMIN_PASSWORD` dans les variables secrètes Render; `ADMIN_NAME` est facultatif. Au démarrage, l’application crée ou actualise ce compte et lui attribue le rôle administrateur. Le mot de passe provient de Render et est réappliqué au démarrage : garde-le dans le gestionnaire de secrets, pas dans Git.
 
