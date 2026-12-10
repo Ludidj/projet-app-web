@@ -10,6 +10,9 @@ use App\Http\Middleware\EnsureManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+Route::post('session/firebase', [SessionTokenController::class, 'firebase'])
+    ->middleware('throttle:6,1')
+    ->name('api.session.firebase');
 Route::post('login', [SessionTokenController::class, 'store'])
     ->middleware('throttle:6,1');
 
@@ -30,6 +33,8 @@ Route::get('sports/{sport}', [SportController::class, 'show'])
     ->name('api.sports.show');
 
 Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+    Route::get('mes-equipes', [EquipeController::class, 'mesEquipes'])
+        ->name('api.equipes.mine');
     Route::get('me', function (Request $request) {
         return response()->json([
             'user' => [

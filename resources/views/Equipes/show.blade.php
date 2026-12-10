@@ -62,7 +62,7 @@
         <label for="idJoueur">{{ __('interface.available_player') }} :</label>
         <select name="idJoueur" id="idJoueur" required>
             <option value="">{{ __('interface.select_player') }}</option>
-            @foreach ($joueursDisponibles as $joueur)
+            @foreach ($joueursDisponibles as $joueur) 
                 <option value="{{ $joueur->idJoueurs }}">
                     {{ $joueur->nom }} {{ $joueur->{'prénom'} }}
                 </option>

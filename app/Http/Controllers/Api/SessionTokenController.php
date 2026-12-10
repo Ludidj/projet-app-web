@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
+use Kreait\Firebase\Factory;
+use Illuminate\Support\Str;
+use Throwable;
 
 class SessionTokenController extends Controller
 {
@@ -36,6 +39,50 @@ class SessionTokenController extends Controller
         ]);
     }
 
+    public function firebase(Request $request)
+    {
+        $firebaseToken = $request->bearerToken();
+
+        if (!$firebaseToken) {
+            return response()->json(['message' => 'Jeton Firebase manquant.'], 401);
+        }
+
+        try {
+            $auth = (new Factory)
+                ->withServiceAccount(config('firebase.credentials'))
+                ->createAuth();
+            $claims = $auth->verifyIdToken($firebaseToken)->claims();
+            $email = $claims->get('email');
+
+            if (!$email || !$claims->get('email_verified', false)) {
+                return response()->json(['message' => 'Adresse courriel Firebase non vérifiée.'], 401);
+            }
+
+            $email = Str::lower(trim($email));
+            $user = User::firstOrNew(['email' => $email]);
+
+            if (!$user->exists) {
+                $user->name = $claims->get('name') ?: Str::before($email, '@');
+                $user->password = Str::random(64);
+                $user->email_verified_at = now();
+            }
+
+            $user->forceFill(['role' => User::ROLE_MANAGER])->save();
+
+            return response()->json([
+                'token' => $user->createToken('android-app', ['*'], now()->addDay())->plainTextToken,
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'role' => $user->role,
+                ],
+            ]);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json(['message' => 'Jeton Firebase invalide.'], 401);
+        }
+    }
     public function destroy(Request $request)
     {
         $plainTextToken = $request->bearerToken();

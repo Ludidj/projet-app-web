@@ -40,6 +40,7 @@ public function store(Request $request)
         ->first();
 
     Joueur::create([
+        //le joueur na pas encore dequipe il est seulement creer cets pour ca que id equipe est nul
         ...$data,
         'idEquipe' => null,
         'division' => null,

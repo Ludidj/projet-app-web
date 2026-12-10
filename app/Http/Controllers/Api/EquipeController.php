@@ -21,6 +21,17 @@ class EquipeController extends Controller
         return EquipeResource::collection($equipes);
     }
 
+    public function mesEquipes(Request $request)
+    {
+        $equipes = Equipe::query()
+            ->where('user_id', $request->user()->id)
+            ->with(['sport:idSports,nomSport'])
+            ->orderBy('nom')
+            ->paginate(10);
+
+        return EquipeResource::collection($equipes);
+    }
+
     public function show(Equipe $equipe): EquipeResource
     {
         $equipe->load(['sport:idSports,nomSport', 'joueurs']);

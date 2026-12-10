@@ -22,7 +22,7 @@ class EquipeImageTest extends TestCase
             'email_verified_at' => now(),
             'role' => User::ROLE_MANAGER,
         ]);
-
+//role est le coach
         $sport = Sport::factory()->create();
 
         $this->actingAs($user)

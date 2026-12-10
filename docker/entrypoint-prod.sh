@@ -1,15 +1,12 @@
 #!/bin/sh
 set -eu
 
-php artisan storage:link --force
+APP_PORT="${PORT:-80}"
+sed -i "s/Listen 80/Listen ${APP_PORT}/" /etc/apache2/ports.conf
+sed -i "s/<VirtualHost \\*:80>/<VirtualHost *:${APP_PORT}>/" /etc/apache2/sites-available/000-default.conf
+
 php artisan migrate --force
-
-if [ "${SEED_DATABASE:-false}" = "true" ]; then
-    php artisan db:seed --force
+if [ ! -L public/storage ]; then
+    php artisan storage:link
 fi
-
-if [ -n "${ADMIN_EMAIL:-}" ]; then
-    php artisan sportmanager:bootstrap-admin
-fi
-
 exec apache2-foreground
