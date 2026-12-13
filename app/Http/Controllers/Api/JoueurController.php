@@ -12,19 +12,21 @@ use Illuminate\Support\Facades\Gate;
 
 class JoueurController extends Controller
 {
-    public function index()
-    {
-        return JoueurResource::collection(
-            Joueur::query()->with('equipe:idEquipe,nom')->orderBy('nom')->paginate(10)
-        );
-    }
+public function index(Request $request)
+{
+    return JoueurResource::collection(
+        Joueur::query()
+            ->orderByDesc('idJoueurs')
+            ->paginate(100)
+    );
+}
 
     public function show(Joueur $joueur): JoueurResource
     {
         return new JoueurResource($joueur->load('equipe:idEquipe,nom'));
     }
 
-    public function store(Request $request)
+   /* public function store(Request $request)
     {
         Gate::authorize('create', Joueur::class);
 
@@ -51,40 +53,51 @@ class JoueurController extends Controller
         ]);
 
         return (new JoueurResource($joueur))->response()->setStatusCode(201);
-    }
+    }*/
+        
+public function store(Request $request, Equipe $equipe)
+{
+    Gate::authorize('update', $equipe);
 
-    public function ajouter(Request $request, Equipe $equipe): JoueurResource
-    {
-        Gate::authorize('update', $equipe);
+    $data = $request->validate([
+        'nom' => 'required|string|max:45',
+        'prenom' => 'required|string|max:45',
+        'numero' => 'required|integer|min:1',
+        'age' => 'required|integer|min:1|max:100',
+        'sexe' => 'required|string|max:45',
+    ]);
 
-        $data = $request->validate([
-            'idJoueur' => ['required', 'integer', 'exists:joueurs,idJoueurs'],
-        ]);
+    $joueur = Joueur::create([
+        'nom' => $data['nom'],
+        'prénom' => $data['prenom'],
+        'numero' => $data['numero'],
+        'age' => $data['age'],
+        'sexe' => $data['sexe'],
+        'idEquipe' => $equipe->idEquipe,
+        'division' => $equipe->Division,
+        'user_id' => null,
+        'created_by' => $request->user()->id,
+    ]);
 
-        $joueur = Joueur::query()->whereNull('idEquipe')->findOrFail($data['idJoueur']);
-        $joueur->update([
-            'idEquipe' => $equipe->idEquipe,
-            'division' => $equipe->Division,
-        ]);
+    return response()->json([
+        'message' => 'Joueur ajouté avec succès',
+        'data' => new JoueurResource($joueur),
+    ], 201);
+}
 
-        return new JoueurResource($joueur->load('equipe:idEquipe,nom'));
-    }
+  
 
     public function retirer(Joueur $joueur): JoueurResource
-    {
-        Gate::authorize('update', $joueur);
+{
+    Gate::authorize('update', $joueur);
+    $joueur->update(['idEquipe' => null]);
+    return new JoueurResource($joueur->load('equipe:idEquipe,nom'));
+}
 
-        $joueur->update(['idEquipe' => null]);
-
-        return new JoueurResource($joueur->load('equipe:idEquipe,nom'));
-    }
-
-    public function destroy(Joueur $joueur)
-    {
-        Gate::authorize('delete', $joueur);
-
-        $joueur->delete();
-
-        return response()->noContent();
-    }
+public function destroy(Joueur $joueur)
+{
+    Gate::authorize('delete', $joueur);
+    $joueur->delete();
+    return response()->noContent();
+}
 }
