@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\JoueurController;
 use App\Http\Controllers\Api\MatchController;
 use App\Http\Controllers\Api\SessionTokenController;
 use App\Http\Controllers\Api\SportController;
+use App\Http\Controllers\Api\EntrainementController;
+
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureManager;
 use App\Http\Middleware\FirebaseAuthenticate;
@@ -137,8 +139,19 @@ Route::middleware([
             ->whereNumber('match')
             ->name('api.matchs.update');
 
+        Route::apiResource(
+        'entrainements',
+        EntrainementController::class
+);
+
       
     });
 
     
 });
+
+
+Route::apiResource(
+    'entrainements',
+    EntrainementController::class
+);
