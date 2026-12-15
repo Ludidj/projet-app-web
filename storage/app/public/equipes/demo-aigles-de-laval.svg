@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Logo Soccer">
+  <rect width="240" height="240" rx="36" fill="#1D4ED8"/>
+  <circle cx="120" cy="105" r="68" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-width="5"/>
+  <text x="120" y="124" text-anchor="middle" font-family="Arial, sans-serif" font-size="56" font-weight="700" fill="#ffffff">AD</text>
+  <text x="120" y="205" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Soccer</text>
+</svg>
