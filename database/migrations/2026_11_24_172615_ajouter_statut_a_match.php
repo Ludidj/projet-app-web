@@ -11,15 +11,19 @@ return new class extends Migration
      */
    public function up(): void
 {
-    Schema::table('match', function (Blueprint $table) {
-        $table->string('statut')->default('a_venir');
-    });
+    if (! Schema::hasColumn('match', 'statut')) {
+        Schema::table('match', function (Blueprint $table) {
+            $table->string('statut')->default('a_venir');
+        });
+    }
 }
 
 public function down(): void
 {
-    Schema::table('match', function (Blueprint $table) {
-        $table->dropColumn('statut');
-    });
+    if (Schema::hasColumn('match', 'statut')) {
+        Schema::table('match', function (Blueprint $table) {
+            $table->dropColumn('statut');
+        });
+    }
 }
 };

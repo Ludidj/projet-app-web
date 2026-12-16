@@ -1,9 +1,9 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Support\Facades\Gate;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use App\Models\Sport;
 
 class SportController extends Controller
@@ -13,10 +13,20 @@ class SportController extends Controller
      */
     public function index()
     {
-        $sports = Sport::all();
+        $sports = Sport::withCount('equipes')
+            ->orderBy('nomSport')
+            ->get();
 
         return view('sports.index', compact('sports'));
-        //
+    }
+
+    /** Display the teams that practice a sport. */
+    public function show(string $id)
+    {
+        $sport = Sport::with(['equipes' => fn ($query) => $query->orderBy('nom')])
+            ->findOrFail($id);
+
+        return view('sports.show', compact('sport'));
     }
 
     /**
@@ -24,11 +34,9 @@ class SportController extends Controller
      */
     public function create()
     {
+        Gate::authorize('create', Sport::class);
 
-    Gate::authorize('create', Sport::class);
-
-    return view('sports.create');
-        //
+        return view('sports.create');
     }
 
     /**
@@ -36,27 +44,21 @@ class SportController extends Controller
      */
     public function store(Request $request)
     {
-       Gate::authorize('create', Sport::class);
+        Gate::authorize('create', Sport::class);
 
         $donnees = $request->validate([
             'nomSport' => 'required|string|max:45',
-            'description' => 'nullable|string|max:45'
+            'description' => 'nullable|string|max:45',
         ]);
 
-        Sport::create($donnees);
+        Sport::create([
+            ...$donnees,
+            'created_by' => $request->user()->id,
+        ]);
 
         return redirect()
             ->route('sports.create')
-            ->with('status', 'Sport créé avec succès.');   
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
+            ->with('status', 'Sport créé avec succès.');
     }
 
     /**

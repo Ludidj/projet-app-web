@@ -8,6 +8,7 @@ use App\Models\Joueur;
 use Illuminate\Http\Request;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 use App\Http\Requests\EnregistrerEquipeRequest;
@@ -24,7 +25,7 @@ class EquipeController extends Controller
             ->with('sport')
             ->paginate(10);
 
-        return view('equipes.index', compact('equipes'));
+        return view('Equipes.index', compact('equipes'));
     }
 
     /**
@@ -34,7 +35,7 @@ class EquipeController extends Controller
     {
         $sports = Sport::all();
 
-        return view('equipes.create', compact('sports'));
+        return view('Equipes.create', compact('sports'));
     }
 
     /**
@@ -72,13 +73,25 @@ class EquipeController extends Controller
  /**
  * Display the specified resource.
  */
-public function show(Equipe $equipe): View
+public function show(Request $request, Equipe $equipe): View|JsonResponse
 {
     $equipe->load(['sport', 'joueurs']);
 
+    if ($request->expectsJson()) {
+        return response()->json([
+            ...$equipe->toArray(),
+            'image_url' => $equipe->image_path
+                ? Storage::disk('public')->url($equipe->image_path)
+                : null,
+            'links' => [
+                'show' => route('equipe.show', $equipe),
+            ],
+        ]);
+    }
+
     $joueursDisponibles = Joueur::whereNull('idEquipe')->get();
 
-    return view('equipes.show', compact('equipe', 'joueursDisponibles'));
+    return view('Equipes.show', compact('equipe', 'joueursDisponibles'));
 }
     /**
      * Show the form for editing the specified resource.
@@ -89,7 +102,7 @@ public function show(Equipe $equipe): View
 
         $sports = Sport::all();
 
-        return view('equipes.edit', compact('equipe', 'sports'));
+        return view('Equipes.edit', compact('equipe', 'sports'));
     }
 
     /**

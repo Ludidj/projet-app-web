@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Sport;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class SportPolicy
 {
@@ -29,7 +28,7 @@ class SportPolicy
      */
     public function create(User $user): bool
     {
-       return $user->role === User::ROLE_MANAGER;
+        return $user->role === User::ROLE_ADMIN;
     }
 
     /**

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Auth\Events\Registered;
+use App\Models\Joueur;
 
 
 class InscriptionController extends Controller
@@ -30,33 +31,46 @@ class InscriptionController extends Controller
         ]);
 
 
-        $token = $request->validate([
-    'g-recaptcha-response' => ['required', 'string'],
-])['g-recaptcha-response'];
+        $captchaConfigured = filled(config('services.recaptcha.site_key'))
+            && filled(config('services.recaptcha.secret_key'));
 
-try {
-    $verification = Http::asForm()->timeout(5)->post(
-        'https://www.google.com/recaptcha/api/siteverify',
-        [
-            'secret' => config('services.recaptcha.secret_key'),
-            'response' => $token,
-        ]
-    );
-} catch (ConnectionException $e) {
-    throw ValidationException::withMessages([
-        'g-recaptcha-response' => 'Vérification indisponible. Réessayez.',
-    ]);
+        if ($captchaConfigured) {
+            $token = $request->validate([
+                'g-recaptcha-response' => ['required', 'string'],
+            ])['g-recaptcha-response'];
+
+            try {
+                $verification = Http::asForm()->timeout(5)->post(
+                    'https://www.google.com/recaptcha/api/siteverify',
+                    [
+                        'secret' => config('services.recaptcha.secret_key'),
+                        'response' => $token,
+                    ]
+                );
+            } catch (ConnectionException $e) {
+                throw ValidationException::withMessages([
+                    'g-recaptcha-response' => 'La vérification a échoué. Réessayez.',
+                ]);
+            }
+
+            if (! $verification->successful() || $verification->json('success') !== true) {
+                throw ValidationException::withMessages([
+                    'g-recaptcha-response' => 'Veuillez refaire la vérification.',
+                ]);
+            }
+        }
+
+$user = User::create($data);
+
+// Associer le compte au joueur qui possède le même courriel
+$joueur = Joueur::where('email', $user->email)->first();
+
+if ($joueur) {
+    $joueur->user_id = $user->id;
+    $joueur->save();
 }
 
-if (! $verification->successful() || $verification->json('success') !== true) {
-    throw ValidationException::withMessages([
-        'g-recaptcha-response' => 'Veuillez refaire la vérification.',
-    ]);
-}
-
-
-        $user = User::create($data);
-        event(new Registered($user));
+event(new Registered($user));
 
         Auth::login($user);
         $request->session()->regenerate();

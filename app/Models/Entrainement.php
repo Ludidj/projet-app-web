@@ -15,9 +15,13 @@ class Entrainement extends Model
     protected $primaryKey = 'idEntrainement';
 
     public $timestamps = false;
-
-    protected $fillable = ['idEntrainement', 'idEquipe', 'heure', 'fréquence'];
-
+protected $fillable = [
+    'idEquipe',
+    'nomEntrainement',
+    'descEntrainement',
+    'heure',
+    'frequence'
+];
     protected function casts(): array
     {
         return [

@@ -1,128 +1,66 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SportManager
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+SportManager est une application Laravel de gestion d’équipes sportives. Elle permet de consulter et gérer des équipes, leurs joueurs, les sports et les matchs. L’application comprend une interface Blade, une interface Vue et une API JSON.
 
-## About Laravel
+## Technologies
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Laravel 12 et PHP
+- MySQL avec Docker Compose
+- Vue 3 et Vite
+- Laravel Sanctum pour les jetons d’API
+- PHPUnit pour les tests
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Démarrage local
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Prérequis : Docker avec Docker Compose, Node.js 22 et npm.
 
-## Learning Laravel
+1. Copier `.env.example` vers `.env` et configurer les variables MySQL requises par `compose.yaml` : `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` et `DB_ROOT_PASSWORD`. 
+2. Compiler le frontend, qui est servi depuis le dossier du projet monté dans le conteneur :
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+3. Construire et démarrer les conteneurs :
+   docker compose up -d --build
+4. Générer la clé Laravel et préparer la base de données :
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+   docker compose exec app php artisan key:generate
+   docker compose exec app php artisan migrate
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-
-
-chapitre 6
- les technologies utilisées sont: 
- -Laravel 12
- php
- docker
- mysql
- 
-
- 1. DEMARRER
-
- pour demarrer on entre la ocmmande  docker compose up -d --build
-
- l'addresse de l'application est http://localhost:8080
-
- configuration de la BD:
- docker compose exec app php artisan migrate 
-
- pour arreter docker 
-
- docker compose down
+5. Ouvrir <http://localhost:8080>.
 
 
 
- chapitre 7
 
- SPORTMANAGER
-
- Description
-SPORTMANAGER est un projet qui permet de gérer des équipes sportives 
-
- Fonctionnalités
-
-Voir les équipes.
- Ajouter une équipe.
- Modifier une équipe.
- Supprimer une équipe.
- Voir les informations d’une équipe.
-
-Technologies utilisées
-- PHP
-- Laravel
-- MySQL
-- Docker
-- eloquent et blade???????
-
- Pour lancer le projet
- Ouvrir le terminal 
-taper la ocmmande docker compose up -d.
-lancer http://localhost:8080 dans le navigateur.
-
- Routes principales
-/equipe : afficher les équipes.
-/equipe/create : ajouter une équipe.
-/equipe/{equipe} : voir une équipe.
-/equipe/{equipe}/edit : modifier une équipe.
-
-Tests
-J’ai testé les différentes fonctions pour vérifier que les équipes peuvent être ajoutées, modifiées, affichées et supprimées.
+Pour arrêter les services : `docker compose down`. 
 
 
+
+Pour le développement frontend, `npm run dev` démarre Vite
+
+## Tests
+
+Pour exécuter les test:
+docker compose exec app php artisan test
+Le workflow `.github/workflows/laravel.yml` compile Vue, construit l’image et exécute les suites Unit et Feature avec SQLite en mémoire.
+Les tests Unit réussissent
+
+## API
+
+Les routes JSON sont définies dans `routes/api.php` et utilisent le préfixe `/api`. Les équipes et les sports peuvent être consultés publiquement. Les écritures exigent un jeton Bearer obtenu avec `POST /api/login`; les permissions dépendent du rôle et, pour les équipes, de leur propriétaire. Les listes sont paginées. Le CRUD des équipes comprend `GET` (liste et détail), `POST`, `PUT` et `DELETE`; `PATCH` reste accepté pour compatibilité.
+
+La collection Postman est dans [`testpostman/SportManager API.postman_collection.json`]
+
+
+## Dépôt et publication
+
+- Branche de travail : `projet-final`.
+- Dépôt Git : <https://github.com/Ludidj/projet-app-web>
+- Application publiée en HTTPS : https://sportmanager-xo40.onrender.com/app/
+
+
+
+## fonctionnement de mon projet
+
+Mon projet ets une application qui permet a l'Admin/ressources/coach humaine de gerer des activitee parascolaire avec des joueur et equipe. Comme dans toute facilité, les ressources humaines se chargent d'obtenire le sinformation d'un employé ou eleves afin de l'entrer dans la base de données du systeme. Dans cette application, L'admin s'occupe d'ajouter des joueur existant (compte joueur) sur le site en y attribuant l'email que ces utilisateur la ou utiliser pour creer un compte.Quand cela est fait, les joueur apparaissent dans la liste de joueur que le coach peut ajouter a une equipe. 
+
+Le coach ensuite creer un eequipe qui peut modifier ou supprimer en indiquant ca division, son nom le sport qu'il joue. Le coach peut ajouter un match entre deux equipes qui pratiquent le meme sport .Ces matchs la apparaitront dans la section "moncompte" de sjoueurs concernés. Le coach peut ensuite changer le status d'un match par exemple l'annuler et le garder comme "à venir"`
+
+Le joueur peut seulement consulter des co euipier, ces match et vois dans quel equipe il a été ajouter.
