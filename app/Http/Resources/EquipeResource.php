@@ -14,9 +14,11 @@ class EquipeResource extends JsonResource
             'id' => $this->idEquipe,
             'nom' => $this->nom,
             'division' => $this->Division,
-            'image_url' => $this->image_path
-                ? Storage::disk('public')->url($this->image_path)
-                : null,
+           'image_url' => $this->image_path
+    ? Storage::disk('public')->url(
+        preg_replace('/\.svg$/i', '.png', $this->image_path)
+    )
+    : null,
             'sport' => $this->whenLoaded('sport', fn () => $this->sport ? [
                 'id' => $this->sport->idSports,
                 'nom' => $this->sport->nomSport,
